@@ -12,9 +12,6 @@ jobs:
         python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-          allow-prereleases: true
-      - run: python -m unittest -v
-      - run: python scripts/gen.py --check
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --python ${{ matrix.python }} python -m unittest -v
+      - run: uv run --no-project --python ${{ matrix.python }} python scripts/gen.py --check
