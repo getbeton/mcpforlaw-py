@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcpforlaw"
+version = "0.1.0"
+description = "Python client and CLI for MCP for Law: search, read and cite US statutes, regulations, court rules, opinions and SEC documents."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "MCP for Law", email = "new@mcpforlaw.com" }]
+keywords = ["law", "legal", "legal-research", "statutes", "case-law", "citations", "mcp", "ai-agents", "api-client"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Legal Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://mcpforlaw.com/"
+Documentation = "https://github.com/getbeton/mcpforlaw-api-reference"
+Source = "https://github.com/getbeton/mcpforlaw-py"
+Issues = "https://github.com/getbeton/mcpforlaw-py/issues"
+Changelog = "https://github.com/getbeton/mcpforlaw-py/blob/main/CHANGELOG.md"
+
+[project.scripts]
+mcpforlaw = "mcpforlaw:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["mcpforlaw.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["mcpforlaw.py", "README.md", "LICENSE", "CHANGELOG.md", "tools.json", "scripts/gen.py", "test_client.py"]

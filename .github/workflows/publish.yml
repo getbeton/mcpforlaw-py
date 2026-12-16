@@ -1,0 +1,23 @@
+# Publish to PyPI on a version tag (v*), with PyPI trusted publishing (OIDC). No token in the repo.
+name: publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v
+      - name: The tag must equal the version
+        run: test "v$(python -c 'import mcpforlaw; print(mcpforlaw.__version__)')" = "${GITHUB_REF_NAME}"
+      - run: python -m pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1

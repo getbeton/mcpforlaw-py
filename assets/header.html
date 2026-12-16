@@ -1,0 +1,68 @@
+<!-- Source of assets/header.png (2560x1280 at scale 2) and assets/social.png (1280x640).
+     Render: chrome-headless-shell --hide-scrollbars --window-size=1280,640 --force-device-scale-factor=2 --screenshot=header.png "header.html?repo=...".
+     Fonts: Inter and Geist Mono (OFL), the mcpforlaw.com files. -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-ext.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-02BA, U+2113; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono-variable.woff2") format("woff2"); font-weight: 100 900; }
+:root { --ink:#020617; --paper:#f8fafc; --accent:#2563eb; --accent2:#60a5fa; --muted:#94a3b8; --line:#1e293b; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:1280px; height:640px; overflow:hidden; }
+body { background:var(--ink); color:var(--paper); font-family:"Inter",sans-serif; position:relative; }
+.glow { position:absolute; width:980px; height:980px; right:-330px; top:-300px; border-radius:50%;
+  background: radial-gradient(circle, rgba(37,99,235,.38) 0%, rgba(37,99,235,.10) 38%, rgba(2,6,23,0) 66%); }
+.grid { position:absolute; inset:0; opacity:.25; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 40px 40px; -webkit-mask-image: linear-gradient(100deg, #000 0%, rgba(0,0,0,.35) 50%, transparent 75%); }
+.left { position:absolute; left:76px; top:64px; width:640px; }
+.brand { display:flex; align-items:center; gap:14px; font-family:"Geist Mono"; font-size:19px; color:#cbd5e1; }
+.mark { width:46px; height:46px; border-radius:11px; background:var(--accent); color:#fff; display:grid; place-items:center;
+  font-family:"Geist Mono"; font-size:27px; font-weight:600; box-shadow:0 10px 30px rgba(37,99,235,.45); }
+.brand b { color:#fff; font-weight:600; }
+h1 { margin-top:54px; font-size:66px; line-height:1.02; letter-spacing:-2px; font-weight:700; }
+h1 span { display:block; background: linear-gradient(95deg, #93c5fd 0%, #60a5fa 40%, #2563eb 100%); -webkit-background-clip:text; color:transparent; }
+.sub { margin-top:26px; font-size:21px; line-height:1.5; color:var(--muted); width:600px; }
+.cmd { position:absolute; left:76px; bottom:62px; display:flex; gap:12px; align-items:center; padding:13px 18px; border-radius:10px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); font-family:"Geist Mono"; font-size:16px; color:#e2e8f0; }
+.cmd .p { color:var(--accent2); }
+.chips { position:absolute; left:76px; bottom:26px; font-family:"Geist Mono"; font-size:12.5px; letter-spacing:.6px; color:#64748b; text-transform:uppercase; }
+.chips i { font-style:normal; color:var(--accent2); margin:0 9px; }
+.card { position:absolute; left:760px; top:92px; width:450px; background:#0b1220; border:1px solid #1e293b; border-radius:14px;
+  box-shadow:0 30px 70px rgba(0,0,0,.55); font-family:"Geist Mono"; font-size:14px; color:#cbd5e1; transform: rotate(1.2deg); }
+.card .bar { display:flex; gap:7px; padding:12px 14px; border-bottom:1px solid #1e293b; }
+.card .bar i { width:10px; height:10px; border-radius:50%; background:#334155; }
+.card pre { padding:16px 18px 18px; white-space:pre-wrap; line-height:1.55; font-family:inherit; }
+.k { color:#60a5fa; } .s { color:#86efac; } .m { color:#64748b; } .w { color:#f8fafc; }
+</style></head><body>
+<div class="glow"></div><div class="grid"></div>
+<div class="left">
+  <div class="brand"><div class="mark">§</div><div><b>MCP for Law</b> · getbeton/<span id="repo"></span></div></div>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+</div>
+<div class="cmd"><span class="p">$</span><span id="cmd"></span></div>
+<div class="chips" id="chips"></div>
+<div class="card"><div class="bar"><i></i><i></i><i></i></div><pre id="card"></pre></div>
+<script>
+const R = {
+  "mcpforlaw-py": { h1: 'US law in<span>Python</span>', sub: 'One-file client and CLI for the mcpforlaw.com API. Standard library only.',
+    cmd: 'pip install mcpforlaw', chips: 'statutes<i>·</i>regulations<i>·</i>court rules<i>·</i>opinions<i>·</i>SEC',
+    card: '<span class="k">from</span> mcpforlaw <span class="k">import</span> Client\nlaw = Client()\nlaw.<span class="w">resolve_citation</span>(<span class="s">"8 Del. C. § 141"</span>)\n\n<span class="m"># Board of directors; powers;\n# number, qualifications, terms\n# us-delaware · statute</span>' },
+  "mcpforlaw-js": { h1: 'US law in<span>TypeScript</span>', sub: 'Typed client, CLI and a stdio MCP bridge for the mcpforlaw.com API. No dependencies.',
+    cmd: 'npx mcpforlaw search "business judgment rule"', chips: 'node 20+<i>·</i>esm<i>·</i>typed<i>·</i>mcp bridge',
+    card: '<span class="k">import</span> { McpForLaw } <span class="k">from</span> <span class="s">"mcpforlaw"</span>;\n<span class="k">const</span> law = <span class="k">new</span> McpForLaw();\n<span class="k">await</span> law.<span class="w">search</span>({\n  q: <span class="s">\'"business judgment rule"\'</span>,\n  filters: { jurisdiction: [<span class="s">"us-delaware"</span>] },\n});\n<span class="m">// 87 results · opinions</span>' },
+  "mcpforlaw-skills": { h1: 'Legal research<span>skills for agents</span>', sub: 'Skills and an MCP plugin for Claude Code, Codex, Cursor and Gemini CLI.',
+    cmd: '/plugin marketplace add getbeton/mcpforlaw-skills', chips: 'claude code<i>·</i>codex<i>·</i>cursor<i>·</i>gemini cli',
+    card: '<span class="m">you</span>\n<span class="w">Check the citations in this brief.</span>\n\n<span class="m">agent · verify-citations</span>\n<span class="s">✓</span> 8 Del. C. § 141       found\n<span class="s">✓</span> 15 U.S.C. § 78j      found\n<span class="k">✗</span> 999 F.3d 12          not found' },
+  "mcpforlaw-api-reference": { h1: 'The MCP for Law<span>API reference</span>', sub: 'OpenAPI 3.1 spec, guide and llms.txt for the REST API and the MCP server.',
+    cmd: 'curl https://app.mcpforlaw.com/api/v1/tools', chips: 'openapi 3.1<i>·</i>27 tools<i>·</i>rest<i>·</i>mcp',
+    card: '<span class="k">POST</span> /api/v1/<span class="w">search</span>\nAuthorization: Bearer mfl_…\n\n{ <span class="s">"q"</span>: <span class="s">"adverse possession"</span>,\n  <span class="s">"filters"</span>: { <span class="s">"jurisdiction"</span>:\n    [<span class="s">"us-california"</span>] } }\n<span class="m">-> 200 { "total": …, "hits": [ … ] }</span>' },
+};
+const repo = new URLSearchParams(location.search).get("repo");
+const d = R[repo];
+document.getElementById("repo").textContent = repo;
+for (const k of ["h1", "sub", "chips", "card"]) document.getElementById(k).innerHTML = d[k];
+document.getElementById("cmd").textContent = d.cmd;
+</script>
+</body></html>

@@ -1,0 +1,26 @@
+# Weekly: compare tools.json with the live API. A difference opens (or updates) one issue.
+name: tool-drift
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/gen.py --sync
+      - name: Open an issue when the live tools differ
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "no drift"; exit 0; fi
+          body=$(printf 'The live `GET /api/v1/tools` differs from `tools.json`. Run `python3 scripts/gen.py --sync`, check the tests and release.\n\n```diff\n%s\n```\n' "$(git diff --stat; git diff mcpforlaw.py | head -200)")
+          n=$(gh issue list --state open --label tool-drift --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh label create tool-drift --force >/dev/null; gh issue create --title "Tool drift: the live API changed" --label tool-drift --body "$body"; fi

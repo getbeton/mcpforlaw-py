@@ -1,0 +1,1048 @@
+{
+  "tools": [
+    {
+      "name": "search",
+      "title": "Search US law",
+      "description": "Search statutes, regulations, court rules, court opinions and agency documents. Returns ranked results with snippets and facet counts. Use filters for type, jurisdiction, dates and the version in force on a date.",
+      "method": "POST",
+      "path": "/api/v1/search",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The query. Syntax: AND, OR, NOT or -term, \"exact phrase\", \"a b\"~5, ( ), field:value (title, citation, text, type, issuer, jurisdiction, branch, status), term* or term! (prefix), term~1 (fuzzy), a /5 b (within 5 words)."
+          },
+          "mode": {
+            "description": "keyword (default), phrase (the whole query is one phrase), fuzzy (typos)",
+            "type": "string",
+            "enum": [
+              "keyword",
+              "phrase",
+              "fuzzy"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Document types: statute, regulation, court-rule, opinion, filing, notice",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "jurisdiction": {
+                "description": "Jurisdiction ids: \"us-federal\", \"us-delaware\", \"us-new-york\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "issuer": {
+                "description": "Issuer ids: \"us-delaware-court-of-chancery\", \"us-federal-sec\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "branch": {
+                "description": "Branches of law: corporate, securities, criminal, ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "status": {
+                "description": "in-force, repealed, reserved, published, unpublished",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "published_from": {
+                "description": "Issued, filed or published on or after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "published_to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "active_on": {
+                "description": "The version in force on this date (statutes, regulations, rules)",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "cited_by_min": {
+                "description": "At least this many citing documents",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updated_after": {
+                "description": "Added or changed in the corpus after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "include_containers": {
+                "description": "Also return titles, chapters and parts",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_search",
+      "title": "Plan a search from words",
+      "description": "Turn a plain-English request into a search (query syntax, mode and filters), run it, and return the search with the first results. Use it when you are not sure of the syntax or the filter values.",
+      "method": "POST",
+      "path": "/api/v1/plan_search",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000,
+            "description": "What to find, in words"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_metadata",
+      "title": "Document metadata",
+      "description": "The metadata of one document: title, citation, parallel citations, type, issuer, jurisdiction, dates, status, source, hierarchy, citation count.",
+      "method": "POST",
+      "path": "/api/v1/get_metadata",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "A document id from search, browse or resolve_citation"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_text",
+      "title": "Document text",
+      "description": "The text of a document: all of it, a subsection by pinpoint (\"(b)(1)\"), or a character range (from, len; page with next_from). as_of gives the version in force on a date.",
+      "method": "POST",
+      "path": "/api/v1/get_text",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "pin": {
+            "description": "A subsection: \"(b)\" or \"(b)(1)(A)\"",
+            "type": "string",
+            "maxLength": 60
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_section",
+      "title": "Section by citation",
+      "description": "The text of a section from its citation, with an optional pinpoint: \"8 Del. C. § 220(b)(1)\", \"17 CFR 240.10b-5(b)\", \"15 U.S.C. § 78j(b)\".",
+      "method": "POST",
+      "path": "/api/v1/get_section",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "citation": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 300
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "len": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "citation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "browse",
+      "title": "Browse the hierarchy",
+      "description": "The children of a title, chapter or part, in code order. Start from a document's parent_id or path.",
+      "method": "POST",
+      "path": "/api/v1/browse",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_versions",
+      "title": "Versions of a document",
+      "description": "The versions of a statute, regulation or rule. No dates: the list. as_of: the text in force on that date. from and to: a line diff between the versions in force on the two dates.",
+      "method": "POST",
+      "path": "/api/v1/get_versions",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resolve_citation",
+      "title": "Resolve a citation",
+      "description": "Find the document that a citation names: \"15 U.S.C. § 78j(b)\", \"17 C.F.R. 240.10b-5\", \"8 Del. C. § 220\", \"300 A.3d 100\", \"C.A. No. 2024-0101-LWW\". Returns the key, the pinpoint and the matches.",
+      "method": "POST",
+      "path": "/api/v1/resolve_citation",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "citation": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "citation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_citations",
+      "title": "Citations of a document",
+      "description": "The documents that cite this one (direction cited_by, default) or that it cites (direction cites), most citations first, with the cited text and parentheticals.",
+      "method": "POST",
+      "path": "/api/v1/list_citations",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "cited_by",
+              "cites"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_citations",
+      "title": "Verify citations in a text",
+      "description": "Find every citation in a text (a brief, a memo, an AI answer) and check each one: found, not_found, wrong_name, wrong_year or ambiguous. not_found means the corpus has no such document; the source may not be in the corpus yet.",
+      "method": "POST",
+      "path": "/api/v1/verify_citations",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "coverage",
+      "title": "Coverage by jurisdiction",
+      "description": "List the jurisdictions (federal, the 50 states, DC) and the document sets of each one, with the page of each set.",
+      "method": "POST",
+      "path": "/api/v1/coverage",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "description": "A state name or slug (\"new-york\", \"federal\"). Leave out for the list.",
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "official_sources",
+      "title": "Official sources of a document set",
+      "description": "The official sources of a document set: publisher, citation form, update cycle and the official links.",
+      "method": "POST",
+      "path": "/api/v1/official_sources",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "type": {
+            "description": "statutes, constitution, regulations, court-rules, opinions, or a code or court slug",
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "jurisdiction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "building_code_adoptions",
+      "title": "Building-code adoptions by state",
+      "description": "Which building codes a state adopted (model code, edition, effective date) and the official links to read them.",
+      "method": "POST",
+      "path": "/api/v1/building_code_adoptions",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_plan",
+      "title": "Plan and usage",
+      "description": "The plan of your workspace (free, pass, individual, enterprise), when it ends, this week's free use and limits, and the paid products. Call it before a long task, or when a tool answers free_limit or paid_plan_required.",
+      "method": "POST",
+      "path": "/api/v1/get_plan",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_checkout_link",
+      "title": "Payment link for a plan",
+      "description": "A Stripe Checkout link that pays for a plan of your workspace: pass ($39, 72 hours), monthly ($149) or yearly ($1,499). Give the link to the user; the agent does not pay. The plan changes when the payment completes. An account without an email gets a code at the email of the payment, to claim the account.",
+      "method": "POST",
+      "path": "/api/v1/create_checkout_link",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "monthly",
+              "yearly"
+            ],
+            "description": "pass, monthly or yearly"
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_lists",
+      "title": "Lists",
+      "description": "The document lists of your workspace, with item counts.",
+      "method": "POST",
+      "path": "/api/v1/list_lists",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_list",
+      "title": "Create a list",
+      "description": "Create a document list in your workspace.",
+      "method": "POST",
+      "path": "/api/v1/create_list",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_list",
+      "title": "Rename a list",
+      "description": "Change the name or the description of a list.",
+      "method": "POST",
+      "path": "/api/v1/update_list",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_list",
+      "title": "Delete a list",
+      "description": "Delete a list and its items. The documents stay in the corpus.",
+      "method": "POST",
+      "path": "/api/v1/delete_list",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_items",
+      "title": "Items of a list",
+      "description": "The documents in a list, newest first, with their metadata.",
+      "method": "POST",
+      "path": "/api/v1/list_items",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add_list_items",
+      "title": "Add documents to a list",
+      "description": "Add documents (ids from search) to a list. A document already in the list stays once.",
+      "method": "POST",
+      "path": "/api/v1/add_list_items",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "document_ids": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "document_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_list_items",
+      "title": "Remove documents from a list",
+      "description": "Remove documents from a list.",
+      "method": "POST",
+      "path": "/api/v1/remove_list_items",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "document_ids": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "required": [
+          "id",
+          "document_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_saved_searches",
+      "title": "Saved searches",
+      "description": "The saved searches of your workspace, with their alert frequency and the time of the last check.",
+      "method": "POST",
+      "path": "/api/v1/list_saved_searches",
+      "read_only": true,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create_saved_search",
+      "title": "Save a search",
+      "description": "Save a search. With alert daily or weekly, new results come by email. check_updates gives the new results in any client.",
+      "method": "POST",
+      "path": "/api/v1/create_saved_search",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The query. Syntax: AND, OR, NOT or -term, \"exact phrase\", \"a b\"~5, ( ), field:value (title, citation, text, type, issuer, jurisdiction, branch, status), term* or term! (prefix), term~1 (fuzzy), a /5 b (within 5 words)."
+          },
+          "mode": {
+            "description": "keyword (default), phrase (the whole query is one phrase), fuzzy (typos)",
+            "type": "string",
+            "enum": [
+              "keyword",
+              "phrase",
+              "fuzzy"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Document types: statute, regulation, court-rule, opinion, filing, notice",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "jurisdiction": {
+                "description": "Jurisdiction ids: \"us-federal\", \"us-delaware\", \"us-new-york\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "issuer": {
+                "description": "Issuer ids: \"us-delaware-court-of-chancery\", \"us-federal-sec\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "branch": {
+                "description": "Branches of law: corporate, securities, criminal, ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "status": {
+                "description": "in-force, repealed, reserved, published, unpublished",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "published_from": {
+                "description": "Issued, filed or published on or after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "published_to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "active_on": {
+                "description": "The version in force on this date (statutes, regulations, rules)",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "cited_by_min": {
+                "description": "At least this many citing documents",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updated_after": {
+                "description": "Added or changed in the corpus after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "include_containers": {
+                "description": "Also return titles, chapters and parts",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "alert": {
+            "type": "string",
+            "enum": [
+              "off",
+              "daily",
+              "weekly"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "q"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_saved_search",
+      "title": "Change a saved search",
+      "description": "Change the name, the search or the alert frequency (off, daily, weekly) of a saved search.",
+      "method": "POST",
+      "path": "/api/v1/update_saved_search",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "The query. Syntax: AND, OR, NOT or -term, \"exact phrase\", \"a b\"~5, ( ), field:value (title, citation, text, type, issuer, jurisdiction, branch, status), term* or term! (prefix), term~1 (fuzzy), a /5 b (within 5 words)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "keyword",
+              "phrase",
+              "fuzzy"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "description": "Document types: statute, regulation, court-rule, opinion, filing, notice",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "jurisdiction": {
+                "description": "Jurisdiction ids: \"us-federal\", \"us-delaware\", \"us-new-york\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "issuer": {
+                "description": "Issuer ids: \"us-delaware-court-of-chancery\", \"us-federal-sec\", ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "branch": {
+                "description": "Branches of law: corporate, securities, criminal, ...",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "status": {
+                "description": "in-force, repealed, reserved, published, unpublished",
+                "maxItems": 60,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "published_from": {
+                "description": "Issued, filed or published on or after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "published_to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "active_on": {
+                "description": "The version in force on this date (statutes, regulations, rules)",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "cited_by_min": {
+                "description": "At least this many citing documents",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "updated_after": {
+                "description": "Added or changed in the corpus after this date",
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "include_containers": {
+                "description": "Also return titles, chapters and parts",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "alert": {
+            "type": "string",
+            "enum": [
+              "off",
+              "daily",
+              "weekly"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "delete_saved_search",
+      "title": "Delete a saved search",
+      "description": "Delete a saved search and its alert.",
+      "method": "POST",
+      "path": "/api/v1/delete_saved_search",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_updates",
+      "title": "New results of saved searches",
+      "description": "The new results of one saved search (id) or of all your saved searches since your last check in any client (app, API, MCP or email alert). Then marks them checked.",
+      "method": "POST",
+      "path": "/api/v1/check_updates",
+      "read_only": false,
+      "input_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
